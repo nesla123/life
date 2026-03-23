@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Review: {{ resource.resource_name }} — Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row g-0">
+    <div class="col-lg-2 d-none d-lg-block">
+      <div class="admin-sidebar">
+        <div class="sidebar-brand"><i class="bi bi-shield-check me-2"></i>Admin Panel</div>
+        <a href="{% url 'admin_dashboard' %}" class="sidebar-link"><i class="bi bi-speedometer2"></i>Dashboard</a>
+        <a href="{% url 'admin_pending' %}" class="sidebar-link active">
+          <i class="bi bi-hourglass-split"></i>Pending
+          {% if pending_count %}<span class="sidebar-badge">{{ pending_count }}</span>{% endif %}
+        </a>
+        <a href="{% url 'admin_all_resources' %}" class="sidebar-link"><i class="bi bi-grid-3x3-gap"></i>All Resources</a>
+        <a href="{% url 'admin_users' %}" class="sidebar-link"><i class="bi bi-people"></i>Users</a>
+        <a href="{% url 'admin_help_requests' %}" class="sidebar-link"><i class="bi bi-sos"></i>Help Requests</a>
+        <hr style="border-color:var(--border);margin:8px 16px;">
+        <a href="{% url 'home' %}" class="sidebar-link"><i class="bi bi-house"></i>Back to Site</a>
+      </div>
+    </div>
+    <div class="col-lg-10">
+      <div class="p-4">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <a href="{% url 'admin_pending' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+          <div>
+            <h2 class="fw-brand mb-0">Review Resource</h2>
+            <p class="text-muted mb-0 small">{{ resource.resource_name }}</p>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="llh-card mb-4">
+              <h5 class="fw-brand mb-3">Resource Details</h5>
+              <table class="table table-sm" style="color:var(--text-main);">
+                <tr><td class="text-muted" style="width:160px;">Name</td><td><strong>{{ resource.resource_name }}</strong></td></tr>
+                <tr><td class="text-muted">Category</td><td><span class="cat-badge cat-badge-{{ resource.category }}">{{ resource.get_category_display }}</span></td></tr>
+                <tr><td class="text-muted">Description</td><td>{{ resource.description }}</td></tr>
+                <tr><td class="text-muted">City</td><td>{{ resource.city }}{% if resource.state %}, {{ resource.state }}{% endif %}</td></tr>
+                <tr><td class="text-muted">Address</td><td>{{ resource.address|default:"—" }}</td></tr>
+                <tr><td class="text-muted">Contact</td><td>{{ resource.contact_person }}</td></tr>
+                <tr><td class="text-muted">Phone</td><td><a href="tel:{{ resource.phone }}">{{ resource.phone }}</a></td></tr>
+                <tr><td class="text-muted">Email</td><td>{{ resource.email|default:"—" }}</td></tr>
+                <tr><td class="text-muted">Website</td><td>{% if resource.website %}<a href="{{ resource.website }}" target="_blank">{{ resource.website }}</a>{% else %}—{% endif %}</td></tr>
+                {% if resource.blood_group %}<tr><td class="text-muted">Blood Group</td><td class="text-danger fw-bold">{{ resource.blood_group }}</td></tr>{% endif %}
+                {% if resource.capacity %}<tr><td class="text-muted">Capacity</td><td>{{ resource.capacity }}</td></tr>{% endif %}
+                <tr><td class="text-muted">Submitted by</td><td>{{ resource.submitted_by.get_full_name|default:resource.submitted_by.username|default:"Anonymous" }} ({{ resource.submitted_by.email|default:"—" }})</td></tr>
+                <tr><td class="text-muted">Submitted at</td><td>{{ resource.created_at|date:"M d, Y H:i" }}</td></tr>
+              </table>
+            </div>
+
+            {% if resource.image %}
+            <div class="llh-card mb-4">
+              <h5 class="fw-brand mb-3">Resource Image</h5>
+              <img src="{{ resource.image.url }}" class="img-fluid rounded-3" style="max-height:280px;object-fit:cover;width:100%;">
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="col-lg-4">
+            <!-- Proof Document -->
+            <div class="llh-card mb-4">
+              <h5 class="fw-brand mb-3"><i class="bi bi-shield-lock me-2 text-danger"></i>Proof Document</h5>
+              {% if resource.proof_document %}
+              <a href="{{ resource.proof_document.url }}" target="_blank" class="btn btn-danger w-100 mb-3">
+                <i class="bi bi-file-earmark-text me-2"></i>Open Proof Document
+              </a>
+              <p class="text-muted small">Review the uploaded document before making a decision. Ensure it is a valid ID, certificate, or license.</p>
+              {% else %}
+              <div class="alert alert-danger py-2 small">No proof document uploaded!</div>
+              {% endif %}
+            </div>
+
+            <!-- APPROVE -->
+            <div class="llh-card mb-3" style="border-color:#27ae60;">
+              <h6 class="fw-bold text-success mb-3"><i class="bi bi-check-circle me-2"></i>Approve Resource</h6>
+              <p class="small text-muted mb-3">The resource will become publicly visible with a verified badge.</p>
+              <form method="POST">
+                {% csrf_token %}
+                <button type="submit" name="action" value="approve" class="btn btn-success w-100"
+                  onclick="return confirm('Approve this resource? It will go live immediately.')">
+                  <i class="bi bi-check-circle me-2"></i>Approve & Publish
+                </button>
+              </form>
+            </div>
+
+            <!-- REJECT -->
+            <div class="llh-card" style="border-color:#dc3545;">
+              <h6 class="fw-bold text-danger mb-3"><i class="bi bi-x-circle me-2"></i>Reject Resource</h6>
+              <p class="small text-muted mb-3">Provide a reason. The submitter will be notified.</p>
+              <form method="POST">
+                {% csrf_token %}
+                <div class="mb-3">{{ rejection_form.reason }}</div>
+                <button type="submit" name="action" value="reject" class="btn btn-danger w-100"
+                  onclick="return confirm('Reject this resource?')">
+                  <i class="bi bi-x-circle me-2"></i>Reject
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

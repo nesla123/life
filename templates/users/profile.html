@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — LifeLine Hub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1 class="fw-brand">My Profile</h1>
+    <div class="divider-red"></div>
+  </div>
+</div>
+<div class="container pb-5">
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="llh-card text-center mb-4">
+        <div class="avatar-sm mx-auto mb-3" style="width:72px;height:72px;font-size:2rem;">{{ user.username|first|upper }}</div>
+        <h4 class="fw-brand mb-0">{{ user.get_full_name|default:user.username }}</h4>
+        <div class="text-muted small mb-2">@{{ user.username }}</div>
+        <span class="badge bg-danger">{{ profile.get_role_display }}</span>
+        {% if profile.is_volunteer %}<span class="badge bg-success ms-1">Volunteer</span>{% endif %}
+        <hr>
+        <div class="text-start small">
+          {% if profile.city %}<div class="mb-1"><i class="bi bi-geo-alt me-2 text-danger"></i>{{ profile.city }}</div>{% endif %}
+          {% if profile.phone %}<div class="mb-1"><i class="bi bi-telephone me-2 text-danger"></i>{{ profile.phone }}</div>{% endif %}
+          <div class="mb-1"><i class="bi bi-envelope me-2 text-danger"></i>{{ user.email }}</div>
+          <div><i class="bi bi-calendar me-2 text-danger"></i>Joined {{ user.date_joined|date:"M Y" }}</div>
+        </div>
+      </div>
+      <div class="llh-card">
+        <h6 class="fw-bold mb-3">My Submissions</h6>
+        <div class="row g-2 text-center">
+          <div class="col-4"><div class="admin-stat"><div class="a-num orange" style="font-size:1.5rem;">{{ my_resources|length }}</div><div class="a-lbl">Total</div></div></div>
+          <div class="col-4"><div class="admin-stat"><div class="a-num green" style="font-size:1.5rem;">{{ my_resources|dictsortreversed:"is_verified"|slice:":100"|length }}</div><div class="a-lbl">Approved</div></div></div>
+          <div class="col-4"><div class="admin-stat"><div class="a-num red" style="font-size:1.5rem;">0</div><div class="a-lbl">Pending</div></div></div>
+        </div>
+        <a href="{% url 'my_submissions' %}" class="btn btn-outline-danger btn-sm w-100 mt-3">View All Submissions</a>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="llh-card">
+        <h5 class="fw-brand mb-3"><i class="bi bi-pencil-square me-2 text-danger"></i>Edit Profile</h5>
+        <form method="POST">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">First Name</label>
+              {{ form.first_name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Last Name</label>
+              {{ form.last_name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              {{ form.email }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone</label>
+              {{ form.phone }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">City</label>
+              {{ form.city }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Role</label>
+              {{ form.role }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Bio</label>
+              {{ form.bio }}
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                {{ form.is_volunteer }}
+                <label class="form-check-label">Register as Volunteer / Emergency Responder</label>
+              </div>
+            </div>
+            <div class="col-12" id="volunteer-skills-wrap" style="{% if not profile.is_volunteer %}display:none;{% endif %}">
+              <label class="form-label">Volunteer Skills / Areas</label>
+              {{ form.volunteer_skills }}
+            </div>
+          </div>
+          <button type="submit" class="btn btn-danger mt-4">Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const volCheck = document.getElementById('id_is_volunteer');
+  const skillsWrap = document.getElementById('volunteer-skills-wrap');
+  if (volCheck) {
+    volCheck.addEventListener('change', function() {
+      skillsWrap.style.display = this.checked ? 'block' : 'none';
+    });
+  }
+</script>
+{% endblock %}

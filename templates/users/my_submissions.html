@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}My Submissions — LifeLine Hub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1 class="fw-brand">My Submissions</h1>
+    <div class="divider-red"></div>
+    <p class="text-muted mb-0">Track the status of all resources you have submitted.</p>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <!-- Status Summary -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="admin-stat green">
+        <div class="a-num">{{ approved_count }}</div>
+        <div class="a-lbl">Approved</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="admin-stat orange">
+        <div class="a-num">{{ pending_count }}</div>
+        <div class="a-lbl">Pending Review</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="admin-stat red">
+        <div class="a-num">{{ rejected_count }}</div>
+        <div class="a-lbl">Rejected</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="d-flex gap-2 mb-4 flex-wrap">
+    <a href="?status=all" class="btn btn-sm {% if status_filter == 'all' %}btn-danger{% else %}btn-outline-secondary{% endif %}">All</a>
+    <a href="?status=approved" class="btn btn-sm {% if status_filter == 'approved' %}btn-success{% else %}btn-outline-secondary{% endif %}">Approved</a>
+    <a href="?status=pending" class="btn btn-sm {% if status_filter == 'pending' %}btn-warning{% else %}btn-outline-secondary{% endif %}">Pending</a>
+    <a href="?status=rejected" class="btn btn-sm {% if status_filter == 'rejected' %}btn-danger{% else %}btn-outline-secondary{% endif %}">Rejected</a>
+    <a href="{% url 'add_resource' %}" class="btn btn-danger btn-sm ms-auto"><i class="bi bi-plus-circle me-1"></i>Add New</a>
+  </div>
+
+  {% if my_resources %}
+  <div class="d-flex flex-column gap-3">
+    {% for resource in my_resources %}
+    <div class="llh-card">
+      <div class="row align-items-center g-3">
+        <div class="col-auto" style="font-size:2.2rem;">
+          {% if resource.category == 'blood' %}🩸{% elif resource.category == 'food' %}🍱{% elif resource.category == 'shelter' %}🏠{% elif resource.category == 'medical' %}🏥{% elif resource.category == 'ngo' %}🤝{% else %}🙋{% endif %}
+        </div>
+        <div class="col">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h5 class="fw-brand mb-0" style="font-size:1rem;">{{ resource.resource_name }}</h5>
+            <span class="cat-badge cat-badge-{{ resource.category }}">{{ resource.get_category_display }}</span>
+          </div>
+          <div class="text-muted small mt-1">
+            <i class="bi bi-geo-alt me-1"></i>{{ resource.city }}
+            &nbsp;·&nbsp;
+            <i class="bi bi-calendar me-1"></i>{{ resource.created_at|date:"M d, Y" }}
+          </div>
+          {% if resource.rejection_reason %}
+          <div class="mt-2 small text-danger"><i class="bi bi-x-circle me-1"></i><strong>Reason:</strong> {{ resource.rejection_reason }}</div>
+          {% endif %}
+        </div>
+        <div class="col-auto">
+          <!-- Status Tracker -->
+          <div class="mb-2">
+            {% if resource.verification_status == 'approved' %}
+              <span class="badge-verified"><i class="bi bi-patch-check-fill me-1"></i>Approved</span>
+            {% elif resource.verification_status == 'pending' %}
+              <span class="badge-pending"><i class="bi bi-hourglass-split me-1"></i>Pending Review</span>
+            {% else %}
+              <span class="badge-rejected"><i class="bi bi-x-circle me-1"></i>Rejected</span>
+            {% endif %}
+          </div>
+          {% if resource.verification_status == 'approved' %}
+          <a href="{% url 'resource_detail' resource.pk %}" class="btn btn-outline-success btn-sm">View Live</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Progress Steps -->
+      <div class="mt-3 pt-3 border-top">
+        <div class="d-flex align-items-center gap-0" style="position:relative;">
+          {% for step, label in steps %}
+          <div class="text-center flex-fill" style="position:relative;">
+            <div class="mx-auto mb-1 d-flex align-items-center justify-content-center rounded-circle fw-bold"
+              style="width:28px;height:28px;font-size:12px;
+              {% if step == 'submitted' %}background:#27ae60;color:white;
+              {% elif step == 'review' and resource.verification_status != 'pending' %}background:#27ae60;color:white;
+              {% elif step == 'review' and resource.verification_status == 'pending' %}background:var(--llh-red);color:white;
+              {% elif step == 'approved' and resource.verification_status == 'approved' %}background:#27ae60;color:white;
+              {% elif step == 'approved' and resource.verification_status == 'rejected' %}background:#dc3545;color:white;
+              {% else %}background:var(--border);color:var(--text-muted);{% endif %}">
+              {% if step == 'submitted' %}✓
+              {% elif step == 'review' and resource.verification_status == 'pending' %}⏳
+              {% elif step == 'review' and resource.verification_status != 'pending' %}✓
+              {% elif step == 'approved' and resource.verification_status == 'approved' %}✓
+              {% elif step == 'approved' and resource.verification_status == 'rejected' %}✗
+              {% else %}○{% endif %}
+            </div>
+            <div class="small text-muted" style="font-size:11px;">{{ label }}</div>
+          </div>
+          {% if not forloop.last %}
+          <div style="height:2px;background:var(--border);flex:1;margin-bottom:18px;"></div>
+          {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <div style="font-size:4rem;">📋</div>
+    <h4 class="fw-brand mt-3">No submissions yet</h4>
+    <p class="text-muted">You haven't submitted any resources. Help your community by adding one!</p>
+    <a href="{% url 'add_resource' %}" class="btn btn-danger btn-lg mt-2"><i class="bi bi-plus-circle me-2"></i>Add a Resource</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

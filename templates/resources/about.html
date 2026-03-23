@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}About — LifeLine Hub{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container"><h1 class="fw-brand">About LifeLine Hub</h1><div class="divider-red"></div></div>
+</div>
+<div class="container pb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="llh-card">
+        <h3 class="fw-brand mb-3">Our Mission</h3>
+        <p>LifeLine Hub is a community-driven emergency resource tracking platform that connects people in crisis with verified help — blood donors, food centers, shelters, NGOs, medical assistance, and volunteers.</p>
+        <p>Every resource on our platform is reviewed and verified by our admin team before being made publicly visible. Submitters must provide proof documents to ensure authenticity and trust.</p>
+        <h4 class="fw-brand mt-4 mb-3">How Verification Works</h4>
+        <div class="row g-3">
+          <div class="col-md-4 text-center">
+            <div style="font-size:2.5rem; color:var(--llh-red);">📤</div>
+            <h6 class="fw-brand mt-2">1. Submit with Proof</h6>
+            <p class="small text-muted">Any registered user can submit a resource. A valid proof document is mandatory.</p>
+          </div>
+          <div class="col-md-4 text-center">
+            <div style="font-size:2.5rem; color:#f39c12;">🔍</div>
+            <h6 class="fw-brand mt-2">2. Admin Reviews</h6>
+            <p class="small text-muted">Our team verifies the document and checks the information provided.</p>
+          </div>
+          <div class="col-md-4 text-center">
+            <div style="font-size:2.5rem; color:#27ae60;">✅</div>
+            <h6 class="fw-brand mt-2">3. Goes Live</h6>
+            <p class="small text-muted">Approved resources appear publicly with a Verified badge on the map.</p>
+          </div>
+        </div>
+        <div class="mt-4 d-flex gap-3 flex-wrap">
+          <a href="{% url 'add_resource' %}" class="btn btn-danger">Add a Resource</a>
+          <a href="{% url 'submit_help_request' %}" class="btn btn-outline-danger">Request Help</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

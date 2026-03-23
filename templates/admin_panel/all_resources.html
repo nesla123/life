@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}All Resources — Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row g-0">
+    <div class="col-lg-2 d-none d-lg-block">
+      <div class="admin-sidebar">
+        <div class="sidebar-brand"><i class="bi bi-shield-check me-2"></i>Admin Panel</div>
+        <a href="{% url 'admin_dashboard' %}" class="sidebar-link"><i class="bi bi-speedometer2"></i>Dashboard</a>
+        <a href="{% url 'admin_pending' %}" class="sidebar-link">
+          <i class="bi bi-hourglass-split"></i>Pending
+          {% if pending_count %}<span class="sidebar-badge">{{ pending_count }}</span>{% endif %}
+        </a>
+        <a href="{% url 'admin_all_resources' %}" class="sidebar-link active"><i class="bi bi-grid-3x3-gap"></i>All Resources</a>
+        <a href="{% url 'admin_users' %}" class="sidebar-link"><i class="bi bi-people"></i>Users</a>
+        <a href="{% url 'admin_help_requests' %}" class="sidebar-link"><i class="bi bi-sos"></i>Help Requests</a>
+        <hr style="border-color:var(--border);margin:8px 16px;">
+        <a href="{% url 'home' %}" class="sidebar-link"><i class="bi bi-house"></i>Back to Site</a>
+      </div>
+    </div>
+    <div class="col-lg-10">
+      <div class="p-4">
+        <h2 class="fw-brand mb-3">All Resources</h2>
+        <!-- Filters -->
+        <form method="GET" class="d-flex gap-2 mb-4 flex-wrap">
+          <select name="status" class="form-select form-select-sm" style="width:160px;">
+            <option value="">All Statuses</option>
+            <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>Approved</option>
+            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+          </select>
+          <select name="category" class="form-select form-select-sm" style="width:160px;">
+            <option value="">All Categories</option>
+            {% for cat, label in categories %}
+            <option value="{{ cat }}" {% if category_filter == cat %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-danger btn-sm">Filter</button>
+          <a href="{% url 'admin_all_resources' %}" class="btn btn-outline-secondary btn-sm">Clear</a>
+        </form>
+
+        <div class="table-responsive">
+          <table class="table table-hover" style="color:var(--text-main);">
+            <thead>
+              <tr style="border-bottom:2px solid var(--border);">
+                <th class="small text-muted fw-bold">Resource</th>
+                <th class="small text-muted fw-bold">Category</th>
+                <th class="small text-muted fw-bold">City</th>
+                <th class="small text-muted fw-bold">Status</th>
+                <th class="small text-muted fw-bold">Submitted</th>
+                <th class="small text-muted fw-bold">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in resources %}
+              <tr>
+                <td>
+                  <div class="fw-bold small">{{ r.resource_name }}</div>
+                  <div class="text-muted" style="font-size:11px;">{{ r.contact_person }} · {{ r.phone }}</div>
+                </td>
+                <td><span class="cat-badge cat-badge-{{ r.category }}">{{ r.get_category_display }}</span></td>
+                <td class="small">{{ r.city }}</td>
+                <td>
+                  {% if r.verification_status == 'approved' %}<span class="badge-verified">Approved</span>
+                  {% elif r.verification_status == 'pending' %}<span class="badge-pending">Pending</span>
+                  {% else %}<span class="badge-rejected">Rejected</span>{% endif %}
+                </td>
+                <td class="small text-muted">{{ r.created_at|date:"M d, Y" }}</td>
+                <td>
+                  <div class="d-flex gap-1">
+                    {% if r.verification_status == 'pending' %}
+                    <a href="{% url 'admin_review' r.pk %}" class="btn btn-warning btn-sm py-0">Review</a>
+                    {% elif r.verification_status == 'approved' %}
+                    <a href="{% url 'resource_detail' r.pk %}" target="_blank" class="btn btn-success btn-sm py-0">View</a>
+                    {% endif %}
+                    <form method="POST" action="{% url 'admin_delete_resource' r.pk %}" class="d-inline">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-outline-danger btn-sm py-0"
+                        onclick="return confirm('Delete {{ r.resource_name }}? This cannot be undone.')">Del</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="6" class="text-center text-muted py-4">No resources found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

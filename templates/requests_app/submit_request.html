@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Submit Help Request — LifeLine Hub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1 class="fw-brand text-danger"><i class="bi bi-sos me-2"></i>Request Emergency Help</h1>
+    <div class="divider-red"></div>
+    <p class="text-muted mb-0">Fill in the form below. Our team will connect you with verified resources in your area.</p>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="llh-card" style="border-top:4px solid var(--llh-red);">
+        <h5 class="fw-brand mb-3">Help Request Form</h5>
+        <form method="POST">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Your Name *</label>
+              {{ form.name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone *</label>
+              {{ form.phone }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              {{ form.email }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Type of Help Needed *</label>
+              {{ form.help_type }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">City *</label>
+              {{ form.city }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Urgency Level *</label>
+              {{ form.urgency_level }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Address / Location *</label>
+              {{ form.location }}
+            </div>
+            <div class="col-md-6" id="blood-group-field">
+              <label class="form-label">Blood Group Needed</label>
+              {{ form.blood_group_needed }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description *</label>
+              {{ form.description }}
+            </div>
+          </div>
+          {% if form.errors %}
+          <div class="alert alert-danger mt-3 small">
+            {% for field in form %}{% for error in field.errors %}<div>{{ field.label }}: {{ error }}</div>{% endfor %}{% endfor %}
+          </div>
+          {% endif %}
+          <div class="d-flex gap-3 mt-4">
+            <button type="submit" class="btn btn-danger btn-lg px-5">
+              <i class="bi bi-send me-2"></i>Submit Request
+            </button>
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="llh-card mt-4" style="background:var(--llh-red-light); border-color:rgba(192,57,43,0.2);">
+        <h6 class="fw-bold text-danger mb-2"><i class="bi bi-exclamation-triangle me-2"></i>Life-threatening emergency?</h6>
+        <p class="small text-muted mb-2">Do not use this form. Call emergency services immediately:</p>
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="tel:112" class="btn btn-danger btn-sm"><i class="bi bi-telephone me-1"></i>112 (Emergency)</a>
+          <a href="tel:108" class="btn btn-outline-danger btn-sm"><i class="bi bi-heart-pulse me-1"></i>108 (Ambulance)</a>
+          <a href="tel:100" class="btn btn-outline-secondary btn-sm"><i class="bi bi-shield me-1"></i>100 (Police)</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

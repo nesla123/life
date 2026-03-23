@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — LifeLine Hub{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row g-0">
+
+    <!-- SIDEBAR -->
+    <div class="col-lg-2 d-none d-lg-block">
+      <div class="admin-sidebar">
+        <div class="sidebar-brand"><i class="bi bi-shield-check me-2"></i>Admin Panel</div>
+        <a href="{% url 'admin_dashboard' %}" class="sidebar-link active"><i class="bi bi-speedometer2"></i>Dashboard</a>
+        <a href="{% url 'admin_pending' %}" class="sidebar-link">
+          <i class="bi bi-hourglass-split"></i>Pending
+          {% if pending_count %}<span class="sidebar-badge">{{ pending_count }}</span>{% endif %}
+        </a>
+        <a href="{% url 'admin_all_resources' %}" class="sidebar-link"><i class="bi bi-grid-3x3-gap"></i>All Resources</a>
+        <a href="{% url 'admin_users' %}" class="sidebar-link"><i class="bi bi-people"></i>Users</a>
+        <a href="{% url 'admin_help_requests' %}" class="sidebar-link"><i class="bi bi-sos"></i>Help Requests</a>
+        <hr style="border-color:var(--border);margin:8px 16px;">
+        <a href="{% url 'home' %}" class="sidebar-link"><i class="bi bi-house"></i>Back to Site</a>
+        <a href="/admin/" class="sidebar-link"><i class="bi bi-terminal"></i>Django Admin</a>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="col-lg-10">
+      <div class="p-4">
+        <h2 class="fw-brand mb-1">Dashboard</h2>
+        <p class="text-muted mb-4">Overview of LifeLine Hub activity</p>
+
+        <!-- Stats -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-3"><div class="admin-stat blue"><div class="a-num">{{ total_users }}</div><div class="a-lbl">Total Users</div></div></div>
+          <div class="col-6 col-md-3"><div class="admin-stat red"><div class="a-num">{{ total_resources }}</div><div class="a-lbl">Total Resources</div></div></div>
+          <div class="col-6 col-md-3"><div class="admin-stat green"><div class="a-num">{{ approved }}</div><div class="a-lbl">Approved</div></div></div>
+          <div class="col-6 col-md-3"><div class="admin-stat orange"><div class="a-num">{{ pending }}</div><div class="a-lbl">Pending Review</div></div></div>
+        </div>
+
+        <div class="row g-4">
+          <!-- Category Breakdown -->
+          <div class="col-lg-5">
+            <div class="llh-card">
+              <h5 class="fw-brand mb-3">Resources by Category</h5>
+              {% for cs in category_stats %}
+              <div class="cat-bar-wrap">
+                <div class="d-flex justify-content-between small mb-1">
+                  <span class="text-muted">{{ cs.label }}</span>
+                  <span class="fw-bold">{{ cs.count }}</span>
+                </div>
+                <div class="cat-bar-track">
+                  <div class="cat-bar-fill cat-{{ cs.category }}"
+                    style="width:{% if total_resources > 0 %}{% widthratio cs.count total_resources 100 %}%{% else %}0%{% endif %};"></div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="col-lg-4">
+            <div class="llh-card">
+              <h5 class="fw-brand mb-3">Quick Actions</h5>
+              <div class="d-flex flex-column gap-2">
+                <a href="{% url 'admin_pending' %}" class="btn btn-danger">
+                  <i class="bi bi-hourglass-split me-2"></i>Review Pending ({{ pending }})
+                </a>
+                <a href="{% url 'admin_all_resources' %}" class="btn btn-outline-secondary">
+                  <i class="bi bi-grid me-2"></i>Manage All Resources
+                </a>
+                <a href="{% url 'admin_help_requests' %}" class="btn btn-outline-secondary">
+                  <i class="bi bi-sos me-2"></i>Help Requests ({{ open_requests }} open)
+                </a>
+                <a href="{% url 'admin_users' %}" class="btn btn-outline-secondary">
+                  <i class="bi bi-people me-2"></i>Manage Users
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Emergency Stats -->
+          <div class="col-lg-3">
+            <div class="llh-card" style="background:linear-gradient(135deg,#1a0505,#2d0d0d);border:none;color:white;">
+              <div class="text-white-50 small mb-1 text-uppercase" style="letter-spacing:.5px;">Open Help Requests</div>
+              <div class="fw-brand" style="font-size:3rem;color:#e74c3c;">{{ open_requests }}</div>
+              <a href="{% url 'admin_help_requests' %}" class="btn btn-outline-light btn-sm mt-2">View All</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="row g-4 mt-1">
+          <div class="col-lg-6">
+            <div class="llh-card">
+              <h5 class="fw-brand mb-3">Recent Submissions</h5>
+              {% for r in recent_resources %}
+              <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                <div>
+                  <div class="fw-bold small">{{ r.resource_name }}</div>
+                  <div class="text-muted" style="font-size:12px;">{{ r.city }} · {{ r.created_at|date:"M d" }}</div>
+                </div>
+                {% if r.verification_status == 'approved' %}
+                  <span class="badge-verified">Approved</span>
+                {% elif r.verification_status == 'pending' %}
+                  <a href="{% url 'admin_review' r.pk %}" class="badge-pending text-decoration-none">Review →</a>
+                {% else %}
+                  <span class="badge-rejected">Rejected</span>
+                {% endif %}
+              </div>
+              {% empty %}
+              <p class="text-muted small">No submissions yet.</p>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="llh-card">
+              <h5 class="fw-brand mb-3">Recent Help Requests</h5>
+              {% for req in recent_requests %}
+              <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                <div>
+                  <div class="fw-bold small">{{ req.name }} — {{ req.get_help_type_display }}</div>
+                  <div class="text-muted" style="font-size:12px;">{{ req.city }} · {{ req.created_at|date:"M d" }}</div>
+                </div>
+                <span class="urgency-{{ req.urgency_level }}">{{ req.urgency_level|title }}</span>
+              </div>
+              {% empty %}
+              <p class="text-muted small">No help requests yet.</p>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

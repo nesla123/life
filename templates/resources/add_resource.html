@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% block title %}Add Resource — LifeLine Hub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1 class="fw-brand">Add a Resource</h1>
+    <div class="divider-red"></div>
+    <p class="text-muted mb-0">Submit a resource for admin verification. It will be publicly visible once approved.</p>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="proof-alert">
+        <i class="bi bi-shield-lock-fill me-2"></i>
+        <strong>Proof document is mandatory.</strong> Upload an ID, certificate, license, or any official document proving the resource is legitimate. Admin will review before approval.
+      </div>
+
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- BASIC INFO -->
+        <div class="llh-card mb-4">
+          <h5 class="fw-brand mb-3"><i class="bi bi-info-circle me-2 text-danger"></i>Basic Information</h5>
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label">Resource Name *</label>
+              {{ form.resource_name }}
+              {% if form.resource_name.errors %}<div class="text-danger small mt-1">{{ form.resource_name.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Category *</label>
+              {{ form.category }}
+              {% if form.category.errors %}<div class="text-danger small mt-1">{{ form.category.errors }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description *</label>
+              {{ form.description }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Availability</label>
+              {{ form.availability_status }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Blood Group <span class="text-muted small">(Blood Donors)</span></label>
+              {{ form.blood_group }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Capacity <span class="text-muted small">(Shelters/Food)</span></label>
+              {{ form.capacity }}
+            </div>
+          </div>
+        </div>
+
+        <!-- LOCATION -->
+        <div class="llh-card mb-4">
+          <h5 class="fw-brand mb-3"><i class="bi bi-geo-alt me-2 text-danger"></i>Location</h5>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Address</label>
+              {{ form.address }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">City *</label>
+              {{ form.city }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">State</label>
+              {{ form.state }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Latitude <span class="text-muted small">(for map pin)</span></label>
+              {{ form.latitude }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Longitude <span class="text-muted small">(for map pin)</span></label>
+              {{ form.longitude }}
+            </div>
+            <div class="col-12">
+              <small class="text-muted"><i class="bi bi-lightbulb me-1"></i>Tip: Right-click on Google Maps to copy coordinates.</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTACT -->
+        <div class="llh-card mb-4">
+          <h5 class="fw-brand mb-3"><i class="bi bi-person me-2 text-danger"></i>Contact Details</h5>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Contact Person *</label>
+              {{ form.contact_person }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone *</label>
+              {{ form.phone }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              {{ form.email }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Website</label>
+              {{ form.website }}
+            </div>
+          </div>
+        </div>
+
+        <!-- FILES -->
+        <div class="llh-card mb-4">
+          <h5 class="fw-brand mb-3"><i class="bi bi-paperclip me-2 text-danger"></i>Documents & Images</h5>
+          <div class="row g-4">
+            <div class="col-md-6">
+              <label class="form-label fw-bold text-danger">Proof Document * <span class="badge-pending">Required</span></label>
+              <div class="upload-zone" id="proof-zone">
+                <div class="upload-icon mb-2"><i class="bi bi-file-earmark-arrow-up"></i></div>
+                <div class="fw-bold upload-label">Click or drag proof document here</div>
+                <p class="text-muted small mb-2">PDF, JPG, PNG — max 5MB</p>
+                <p class="text-muted" style="font-size:12px;">ID card, certificate, license, registration</p>
+              </div>
+              <div class="mt-2" style="display:none;" id="proof-wrap">
+                {{ form.proof_document }}
+              </div>
+              {% if form.proof_document.errors %}
+              <div class="text-danger small mt-1">{{ form.proof_document.errors }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Resource Image <span class="text-muted small">(optional)</span></label>
+              {{ form.image }}
+              <img id="img-preview" class="img-fluid rounded-3 mt-2" style="max-height:160px;display:none;">
+            </div>
+          </div>
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="d-flex gap-3">
+          <button type="submit" class="btn btn-danger btn-lg px-5">
+            <i class="bi bi-send me-2"></i>Submit for Verification
+          </button>
+          <a href="{% url 'resource_list' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Wire proof upload zone to the hidden file input
+  const proofZone = document.getElementById('proof-zone');
+  const proofWrap = document.getElementById('proof-wrap');
+  const proofInput = document.getElementById('id_proof_document');
+  if (proofZone && proofInput) {
+    proofWrap.style.display = 'none';
+    proofInput.style.display = 'block';
+    proofZone.addEventListener('click', () => proofInput.click());
+    proofZone.addEventListener('dragover', (e) => { e.preventDefault(); proofZone.classList.add('dragover'); });
+    proofZone.addEventListener('dragleave', () => proofZone.classList.remove('dragover'));
+    proofZone.addEventListener('drop', (e) => {
+      e.preventDefault(); proofZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        proofInput.files = e.dataTransfer.files;
+        proofZone.querySelector('.upload-label').textContent = '✅ ' + e.dataTransfer.files[0].name;
+        proofZone.style.borderColor = '#27ae60';
+      }
+    });
+    proofInput.addEventListener('change', function () {
+      if (this.files.length) {
+        proofZone.querySelector('.upload-label').textContent = '✅ ' + this.files[0].name;
+        proofZone.style.borderColor = '#27ae60';
+      }
+    });
+  }
+</script>
+{% endblock %}

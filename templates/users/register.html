@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Register — LifeLine Hub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="text-center mb-4">
+        <div class="llh-brand fs-2 mb-1"><span class="brand-life">Life</span><span class="brand-line">Line</span> Hub</div>
+        <p class="text-muted">Create your account to contribute resources and help the community</p>
+      </div>
+      <div class="llh-card">
+        <h4 class="fw-brand mb-1">Create Account</h4>
+        <div class="divider-red"></div>
+
+        <!-- Show global messages -->
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-danger">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">First Name *</label>
+              {{ form.first_name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Last Name *</label>
+              {{ form.last_name }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Email *</label>
+              {{ form.email }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Username *</label>
+              {{ form.username }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Password *</label>
+              {{ form.password1 }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Confirm Password *</label>
+              {{ form.password2 }}
+            </div>
+          </div>
+
+          <!-- Keep your original error block -->
+          {% if form.errors %}
+          <div class="alert alert-danger mt-3">
+            {% for field in form %}
+              {% for error in field.errors %}
+                <div>{{ field.label }}: {{ error }}</div>
+              {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+              <div>{{ error }}</div>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <button type="submit" class="btn btn-danger w-100 mt-4 btn-lg">Create Account</button>
+        </form>
+
+        <div class="text-center mt-3">
+          <span class="text-muted small">Already have an account?</span>
+          <a href="{% url 'login' %}" class="text-danger ms-1 small">Sign in</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

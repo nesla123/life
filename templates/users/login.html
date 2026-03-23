@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Login — LifeLine Hub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5">
+      <div class="text-center mb-4">
+        <div class="llh-brand fs-2 mb-1"><span class="brand-life">Life</span><span class="brand-line">Line</span> Hub</div>
+        <p class="text-muted">Sign in to contribute resources and track submissions</p>
+      </div>
+      <div class="llh-card">
+        <h4 class="fw-brand mb-1">Sign In</h4>
+        <div class="divider-red"></div>
+        <form method="POST">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Username</label>
+            {{ form.username }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            {{ form.password }}
+          </div>
+          {% if form.errors %}
+          <div class="alert alert-danger py-2 small">Invalid username or password.</div>
+          {% endif %}
+          <button type="submit" class="btn btn-danger w-100 btn-lg">Sign In</button>
+        </form>
+        <div class="text-center mt-3">
+          <span class="text-muted small">Don't have an account?</span>
+          <a href="{% url 'register' %}" class="text-danger ms-1 small">Register</a>
+        </div>
+      </div>
+      <div class="llh-card mt-3" style="background:var(--llh-red-light); border-color:rgba(192,57,43,0.2);">
+        <div class="small text-muted"><i class="bi bi-shield-check me-2 text-danger"></i><strong>Admin access?</strong> Use the Django admin at <a href="/admin/" class="text-danger">/admin/</a> or log in here with a staff account.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
